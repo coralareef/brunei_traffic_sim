@@ -1,0 +1,25 @@
+source,content,availability,url,limitations
+OSM-Geofabrik,"Roads, turn restrictions, POIs, landuse, buildings",downloadable,https://download.geofabrik.de/asia/malaysia-singapore-brunei.html,ODbL; credit contributors; verify missing lanes/signals
+DEPS census,"2021 people, households, occupied dwellings by village/mukim",public tables,https://www.deps.gov.bn/census-and-survey/,historic; obtain machine-readable where possible; confirm reuse
+DEPS Annex B,Table B3 village/mukim population and housing,public PDF,https://deps.mofe.gov.bn/DEPD%20Documents%20Library/DOS/POP/2021/ANNEX%20B.pdf,"verify extraction, matching names, totals"
+DEPS Population,2025 national estimate 458600,public summary,https://www.deps.gov.bn/population-social-statistics/,national total not zone counts
+DEPS transport,"Road length, vehicle and transport series",public tables,https://www.deps.gov.bn/edl-transport-and-communication-sectoral-2/,aggregate counts not road flow
+DEPS data library,"Road accidents, housing, employment and other series",public tables,https://www.deps.gov.bn/edata-library/,check units and release dates
+Data.gov.bn,Government open datasets,public catalog,https://www.data.gov.bn/,check availability and reuse
+Survey Department,"Official GIS, urban structure, road names",viewable; export rights unknown,https://geoportal.survey.gov.bn/,registered/purchase layers; no scraping
+Overture,Buildings/places/transportation alternatives,downloadable,https://docs.overturemaps.org/getting-data/,"verify theme license, release, coverage, dedup"
+WorldPop,100m modeled population grid,downloadable,https://hub.worldpop.org/geodata/summary?id=25532,2020 grid; model not census; constrain to official totals
+GHSL,Population and built-up rasters,downloadable,https://human-settlement.emergency.copernicus.eu/download.php,verify release and license
+Copernicus DEM,Terrain elevation,candidate,https://dataspace.copernicus.eu/,check coverage/license; not needed for first pilot
+MTIC LTMP,"2012-era strategic transport model, surveys, OD and travel metrics",public report; raw inputs requested,https://www.mtic.gov.bn/Resources/LAND%20TRANSPORT%20MASTER%20PLAN%20-%20Executive%20Summary.pdf,historical context only; underlying data not confirmed downloadable
+CSPS,National master plan and sustainable transport studies,public index,https://www.csps.org.bn/research/transport-and-infrastructure/,request BSTM matrices and counts
+iRAP Brunei 2024 study,Classified volumes and speeds collected in 2024 at representative routes,paper; raw inputs requested,https://journalofroadsafety.org/article/161219-enhancing-irap-star-ratings-in-brunei,historical samples not nationwide open counts; ask authors/authority
+UTB 2025 Kiulap,Headways and saturation-flow case study,public abstract; raw inputs requested,https://www.utb.edu.bn/media/emvfzvnn/utb-project-showcase-2025-programme-book-2.pdf,up to 20% relative SFR reduction reported vs comparator; not a universal factor
+PWD Roads,"Road inventory, junction timing/counts, maintenance",public agency page; data requested,https://www.pwd.gov.bn/road-services/,no verified raw feed
+JPD bus cards,Brunei-Muara routes,public route page,https://www.jpd.gov.bn/public-bus-routes/,check current route geometry/timetable; no verified official GTFS
+Better Bus Brunei,Unofficial digitized bus route discovery,public site,https://bus.brubah.com/,verify against official cards and reuse terms
+GeraKU BN,Public bus route discovery,public site,https://gerakubn.com/routes,verify coverage and license; no automatic scrape
+bruneimap,R spatial and census package,downloadable package,https://bruneiverse.github.io/bruneimap/reference/census2021.html,"check boundary alignment, provenance, package license"
+Asian Transport Observatory,2026 Brunei transport climate profile,public report,https://asiantransportobservatory.org/analytical-outputs/transportclimateprofiles/brunei-darussalam-transport-and-climate-profile-2026/,aggregate context
+Quietmap,Traffic count availability note,public methodology,https://quietmap.org/about/data-sources/asia/bn,reports no open counts in its inputs; not proof no counts exist anywhere
+Commercial traffic providers,Historical speed/flow if covered,not verified; paid optional,https://www.tomtom.com/downloads/traffic-index/,verify country coverage and rights; no paid usage without approval

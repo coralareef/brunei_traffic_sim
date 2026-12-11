@@ -1,0 +1,5 @@
+metric,value,unit,period,status,source,notes
+roadside interview site vehicles,301500,vehicles,2012-era 07:00-19:00,HISTORICAL_OBSERVED,MTIC LTMP executive summary section 2.4,Approximate count at roadside interview sites; not unique nationwide trips
+share of journeys represented,63,percent,2012-era 07:00-19:00,MODELLED,MTIC LTMP executive summary section 2.4,Historical study estimate
+person trips,800000,person trips,2012-era 07:00-19:00,MODELLED,MTIC LTMP executive summary section 2.4,Approximate historical estimate not 2026 demand
+population,458600,persons,2025,MODELLED,DEPS population statistics,National population estimate; not road demand

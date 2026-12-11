@@ -1,0 +1,7 @@
+# Workspace rules
+- Read MASTER_PROMPT.md and relevant docs. Before edits inspect existing files and git status. Never destroy user changes.
+- Data truth is a hard invariant: OBSERVED, HISTORICAL_OBSERVED, MAP_MAPPED, MODELLED, ASSUMED, PROPOSED, UNKNOWN; mark source, date, units, license, confidence per feature or dataset. Never convert a synthetic demo into a measured baseline. Unknown is null, not zero. Show calibration state and coverage in UI and exports.
+- All simulations drive left-hand traffic, time zone Asia/Brunei, SI internally, WGS84 interchange and locally suitable projected meters (e.g. EPSG:32650 after validation). Keep immutable raw data, stable network IDs, versioned scenario patches and reproducibility manifests. Preserve external connector movements. Validate all topology edits and avoid fabricated evidence.
+- Security: use repo-local least privilege; no secrets in git; no arbitrary remote scripts, credential extraction, paid APIs, live traffic scraping, or PII collection. No autonomous public deployment. Ask before destructive/global installs or spending.
+- Test before and after every milestone; no fabricated test result. Use deterministic random seeds and explicit fixtures. Record decisions, blockers, source versions and command outputs. Document all assumptions. Use original visual design; no copying proprietary assets.
+- For each milestone load the matching skill explicitly. Keep independent agents scoped to separate files, integrate via reviewed patches, use a verifier different from the author where supported.
