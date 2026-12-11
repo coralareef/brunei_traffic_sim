@@ -1,10 +1,9 @@
 import React from 'react';
 import {
-  Box,
   Compass,
   Database,
-  Globe2,
-  Layers,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   RotateCcw,
   Sun,
@@ -19,10 +18,6 @@ interface TopBarProps {
   onRenderModeChange: (m: RenderMode) => void;
   solarHour: number;
   onSolarHourChange: (h: number) => void;
-  seed: number;
-  onSeedChange: (s: number) => void;
-  carFollowing: 'IDM' | 'Krauss';
-  onCarFollowingChange: (cf: 'IDM' | 'Krauss') => void;
   period: 'am_peak' | 'midday' | 'pm_peak';
   onPeriodChange: (p: 'am_peak' | 'midday' | 'pm_peak') => void;
   isSimRunning: boolean;
@@ -30,6 +25,9 @@ interface TopBarProps {
   onOpenSources: () => void;
   onResetCamera: () => void;
   calibrationState: string;
+  rightDrawerOpen: boolean;
+  onToggleRightDrawer: () => void;
+  stagedEditsCount: number;
 }
 
 const SOLAR_PRESETS = [
@@ -46,10 +44,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   onRenderModeChange,
   solarHour,
   onSolarHourChange,
-  seed,
-  onSeedChange,
-  carFollowing,
-  onCarFollowingChange,
   period,
   onPeriodChange,
   isSimRunning,
@@ -57,77 +51,51 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenSources,
   onResetCamera,
   calibrationState,
+  rightDrawerOpen,
+  onToggleRightDrawer,
+  stagedEditsCount,
 }) => {
   const solar = getSolarTheme(solarHour);
 
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <div className="brand-badge">
+        <div
+          className="brand-badge"
+          style={{ cursor: 'pointer' }}
+          onClick={() => onViewModeChange('pilot')}
+          title="Return to Kiulap 3D Pilot"
+        >
           <div className="brand-mark">
             <Compass size={16} />
           </div>
           <div className="brand-text">
             <span className="brand-name">Brunei Mobility Lab</span>
-            <span className="brand-sub">Eclipse SUMO · OpenStreetMap</span>
+            <span className="brand-sub">Kiulap · Eclipse SUMO</span>
           </div>
         </div>
 
-        <div className="truth-pill" title="Data truth & calibration status">
+        <div className="truth-pill" title="Simulation demand is modelled and not yet calibrated to field traffic counts">
           <span className="truth-dot" />
-          <span>{calibrationState} · LEFT-HAND DRIVE · ASIA/BRUNEI</span>
+          <span>{calibrationState} · LEFT-HAND</span>
         </div>
       </div>
 
       <div className="topbar-center">
-        <div className="segmented-control" role="tablist" aria-label="View Mode">
-          <button
-            className={`seg-btn ${viewMode === 'pilot' ? 'active' : ''}`}
-            onClick={() => onViewModeChange('pilot')}
-          >
-            <Box size={13} />
-            Kiulap 3D Pilot
-          </button>
-          <button
-            className={`seg-btn ${viewMode === 'national' ? 'active' : ''}`}
-            onClick={() => onViewModeChange('national')}
-          >
-            <Globe2 size={13} />
-            National 4-Districts
-          </button>
-          <button
-            className={`seg-btn ${viewMode === 'demo' ? 'active' : ''}`}
-            onClick={() => onViewModeChange('demo')}
-          >
-            <Layers size={13} />
-            Concept Demo
-          </button>
-        </div>
-
-        {viewMode === 'pilot' && (
-          <div className="segmented-control compact">
-            <button
-              className={`seg-btn ${renderMode === '3d' ? 'active' : ''}`}
-              onClick={() => onRenderModeChange('3d')}
-              title="MapLibre + Three.js InstancedMesh 3D"
-            >
-              3D
-            </button>
-            <button
-              className={`seg-btn ${renderMode === '2d' ? 'active' : ''}`}
-              onClick={() => onRenderModeChange('2d')}
-              title="Low-Power 2D HTML5 Canvas Fallback"
-            >
-              2D
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="topbar-right">
-        {viewMode === 'pilot' && (
+        {viewMode === 'pilot' ? (
           <>
-            <div className="solar-control" title="Time-of-Day Solar Lighting">
+            <select
+              className="top-select"
+              value={period}
+              onChange={(e) => onPeriodChange(e.target.value as 'am_peak' | 'midday' | 'pm_peak')}
+              title="Switch Brunei Traffic Peak Period"
+            >
+              <option value="pm_peak">After-Work 4:30 PM</option>
+              <option value="midday">Lunchtime (12:00)</option>
+              <option value="am_peak">AM Peak (07:30)</option>
+            </select>
+
+            <div className="solar-control" title="Time-of-Day Lighting">
               <Sun size={13} className="muted-icon" />
               <input
                 type="range"
@@ -154,41 +122,45 @@ export const TopBar: React.FC<TopBarProps> = ({
                 ))}
               </div>
             </div>
+          </>
+        ) : (
+          <button className="btn btn-accent btn-sm" onClick={() => onViewModeChange('pilot')}>
+            ← Back to Kiulap 3D Simulator
+          </button>
+        )}
+      </div>
 
-            <select
-              className="top-select"
-              value={period}
-              onChange={(e) => onPeriodChange(e.target.value as 'am_peak' | 'midday' | 'pm_peak')}
-              title="Simulation Demand Period"
-            >
-              <option value="am_peak">AM Peak (07:30)</option>
-              <option value="midday">Lunchtime (12:00)</option>
-              <option value="pm_peak">After-Work 4:30 PM</option>
-            </select>
+      <div className="topbar-right">
+        {viewMode === 'pilot' && (
+          <>
+            <div className="segmented-control compact">
+              <button
+                className={`seg-btn ${renderMode === '3d' ? 'active' : ''}`}
+                onClick={() => onRenderModeChange('3d')}
+                title="3D WebGL View (MapLibre + Three.js)"
+              >
+                3D
+              </button>
+              <button
+                className={`seg-btn ${renderMode === '2d' ? 'active' : ''}`}
+                onClick={() => onRenderModeChange('2d')}
+                title="2D Low-Power Canvas View"
+              >
+                2D
+              </button>
+            </div>
 
-            <select
-              className="top-select"
-              value={carFollowing}
-              onChange={(e) => onCarFollowingChange(e.target.value as 'IDM' | 'Krauss')}
-              title="SUMO Car-Following Model"
-            >
-              <option value="IDM">IDM</option>
-              <option value="Krauss">Krauss</option>
-            </select>
-
-            <label className="seed-box" title="Deterministic RNG Seed">
-              <span>Seed</span>
-              <input
-                type="number"
-                min={1}
-                max={999999}
-                value={seed}
-                onChange={(e) => onSeedChange(Math.max(1, parseInt(e.target.value, 10) || 42))}
-              />
-            </label>
-
-            <button className="icon-btn" onClick={onResetCamera} title="Reset Kiulap Camera">
+            <button className="icon-btn" onClick={onResetCamera} title="Reset Camera to Kiulap">
               <RotateCcw size={14} />
+            </button>
+
+            <button
+              className={`btn btn-sm ${rightDrawerOpen ? 'btn-accent' : 'btn-ghost'}`}
+              onClick={onToggleRightDrawer}
+              title={rightDrawerOpen ? 'Hide Inspector & Scenarios Panel' : 'Show Inspector & Scenarios Panel'}
+            >
+              {rightDrawerOpen ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+              Inspector{stagedEditsCount > 0 ? ` (${stagedEditsCount})` : ''}
             </button>
           </>
         )}
@@ -201,10 +173,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="btn btn-primary"
           onClick={onRunSumo}
           disabled={isSimRunning}
-          title="Execute isolated Eclipse SUMO simulation on active scenario"
+          title="Run Eclipse SUMO traffic simulation"
         >
           <Play size={13} />
-          {isSimRunning ? 'Running SUMO…' : 'Run SUMO'}
+          {isSimRunning ? 'Running…' : 'Run SUMO'}
         </button>
       </div>
     </header>

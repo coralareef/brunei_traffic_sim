@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -33,13 +34,13 @@ VIEW_MIN_LAT, VIEW_MAX_LAT = 4.892, 4.918
 
 
 def find_ffmpeg() -> str:
+    env_bin = os.environ.get("FFMPEG_BIN")
+    if env_bin and Path(env_bin).is_file():
+        return env_bin
     found = shutil.which("ffmpeg")
     if found:
         return found
-    fallback = Path(r"D:\Dev\ffmpeg\ffmpeg-9.0.2-essentials_build\bin\ffmpeg.exe")
-    if fallback.is_file():
-        return str(fallback)
-    raise FileNotFoundError("ffmpeg not found on PATH or D:\\Dev\\ffmpeg")
+    raise FileNotFoundError("ffmpeg not found on PATH. Install FFmpeg or set FFMPEG_BIN.")
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:

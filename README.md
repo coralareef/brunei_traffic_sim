@@ -150,9 +150,13 @@ Every dataset, map feature, and simulation output enforces explicit truth status
 
 ---
 
-## Phase 2 — Collaborating & Calibrating for Brunei
+## Phase 2 — Collaborating, Extending & Security
 
-If you are a transport engineer, urban planner, GIS analyst, or researcher (e.g., UTB, UBD, JKR/PWD, MTIC, CSPS, JPD) interested in calibrating Kiulap or expanding to Gadong, Berakas, Rimba, Muara Port, Tutong, Belait, or Temburong:
+- **Want to add another area of Brunei (Gadong, Rimba, Muara, Tutong, Belait, Temburong) or plug in real counts?** Read [docs/EXTENDING.md](docs/EXTENDING.md) for 5-minute step-by-step developer recipes.
+- **Want to contribute code, street audits, or bus timetables?** See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Security & privacy guarantees:** Local-first, zero accounts, zero API keys, zero telemetry — see [SECURITY.md](SECURITY.md).
+
+If you are a transport engineer, urban planner, GIS analyst, or researcher (e.g., UTB, UBD, JKR/PWD, MTIC, CSPS, JPD) interested in calibrating Kiulap or expanding across Brunei:
 - Drop directional 15-minute or hourly counts into the `data/templates/counts.csv` schema and evaluate GEH / holdout residuals directly in the **Compare → Calibration** panel.
 - Open an Issue or Pull Request with verified junction lane counts, signal phase timings, or new corridor scenarios!
 

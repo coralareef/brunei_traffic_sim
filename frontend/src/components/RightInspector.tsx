@@ -48,7 +48,19 @@ interface RightInspectorProps {
   runs: RunListItem[];
   activeRunId: string | null;
   onLoadRun: (runId: string) => Promise<void>;
+  onClose: () => void;
+  carFollowing: 'IDM' | 'Krauss';
+  onCarFollowingChange: (cf: 'IDM' | 'Krauss') => void;
+  seed: number;
+  onSeedChange: (s: number) => void;
 }
+
+const RUN_LABELS: Record<string, string> = {
+  run_kiulap_afterwork_430pm: 'After-Work 4:30 PM Gridlock',
+  run_kiulap_lunchtime_12pm: 'Lunchtime 12:00 PM Rush',
+  run_baseline_kiulap_am: 'AM Peak 7:30 AM Baseline',
+  run_variant_kiulap_am: 'AM Peak Signal + 10m Bus Variant',
+};
 
 export const RightInspector: React.FC<RightInspectorProps> = ({
   selectedFeature,
@@ -74,9 +86,15 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   runs,
   activeRunId,
   onLoadRun,
+  onClose,
+  carFollowing,
+  onCarFollowingChange,
+  seed,
+  onSeedChange,
 }) => {
-  const [variantName, setVariantName] = useState('Kiulap Signal + Bus Priority Variant');
+  const [variantName, setVariantName] = useState('Kiulap Redesign Variant');
   const [saving, setSaving] = useState(false);
+  const visibleRuns = runs.filter((r) => !r.run_id.startsWith('test_'));
 
   const activeScenario = scenarios.find((s) => s.scenario_id === activeScenarioId);
   const totalEdits =
@@ -98,11 +116,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
       <section className="inspector-card">
         <div className="drawer-head">
           <h3>Feature Inspector</h3>
-          {selectedFeature && (
-            <button className="icon-btn xs" onClick={onClearSelection} aria-label="Clear selection">
-              <X size={13} />
+          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+            {selectedFeature && (
+              <button className="icon-btn xs" onClick={onClearSelection} title="Clear selection" aria-label="Clear selection">
+                <Trash2 size={12} />
+              </button>
+            )}
+            <button className="icon-btn xs" onClick={onClose} title="Hide right panel" aria-label="Hide right panel">
+              <X size={14} />
             </button>
-          )}
+          </div>
         </div>
 
         {selectedFeature ? (
@@ -467,11 +490,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
       {/* 3. Completed Runs Replay Selector */}
       <section className="inspector-card">
         <div className="drawer-head">
-          <h3>Simulation Runs</h3>
-          <span className="pill-subtle">{runs.length}</span>
+          <h3>Simulation Presets & Runs</h3>
+          <span className="pill-subtle">{visibleRuns.length}</span>
         </div>
         <div className="runs-list">
-          {runs.slice(0, 8).map((r) => (
+          {visibleRuns.slice(0, 8).map((r) => (
             <button
               key={r.run_id}
               className={`run-item ${activeRunId === r.run_id ? 'active' : ''}`}
@@ -479,19 +502,51 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               onClick={() => onLoadRun(r.run_id)}
             >
               <div className="run-top">
-                <span className="mono">{r.run_id}</span>
+                <span style={{ fontWeight: 600 }}>{RUN_LABELS[r.run_id] || r.run_id}</span>
                 <span className={`run-status ${r.status}`}>{r.status}</span>
               </div>
               <div className="res-sub">
-                {r.scenario_id}
-                {r.metrics ? ` · Seed ${r.metrics.seed} · ${r.metrics.arrived_vehicles} arrived` : ''}
+                {r.metrics
+                  ? `${r.metrics.departed_vehicles} veh · ${r.metrics.mean_network_speed_kph ?? '—'} kph · max queue ${r.metrics.max_queue_vehicles}`
+                  : r.scenario_id}
               </div>
             </button>
           ))}
-          {runs.length === 0 && (
+          {visibleRuns.length === 0 && (
             <div className="empty-hint">No runs archived yet. Click Run SUMO to launch a deterministic run.</div>
           )}
         </div>
+
+        <details style={{ marginTop: 10 }}>
+          <summary style={{ cursor: 'pointer', fontSize: 11.5, color: 'var(--text-muted)' }}>
+            Advanced Engine Settings (Model & Seed)
+          </summary>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
+            <label style={{ fontSize: 11, color: 'var(--text-muted)', flex: 1 }}>
+              Car-Following
+              <select
+                className="top-select"
+                style={{ width: '100%', marginTop: 3 }}
+                value={carFollowing}
+                onChange={(e) => onCarFollowingChange(e.target.value as 'IDM' | 'Krauss')}
+              >
+                <option value="IDM">IDM (Intelligent Driver)</option>
+                <option value="Krauss">Krauss (SUMO Default)</option>
+              </select>
+            </label>
+            <label style={{ fontSize: 11, color: 'var(--text-muted)', width: 88 }}>
+              RNG Seed
+              <input
+                type="number"
+                min={1}
+                max={999999}
+                value={seed}
+                onChange={(e) => onSeedChange(Math.max(1, parseInt(e.target.value, 10) || 42))}
+                style={{ width: '100%', marginTop: 3, background: '#0e181c', color: '#eef3f5', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 6px' }}
+              />
+            </label>
+          </div>
+        </details>
       </section>
     </aside>
   );

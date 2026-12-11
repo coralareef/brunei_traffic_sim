@@ -80,7 +80,7 @@ const RAIL_ITEMS: { id: ToolTab; label: string; icon: React.ReactNode }[] = [
   { id: 'transit', label: 'Transit', icon: <Bus size={17} /> },
   { id: 'landuse', label: 'Land Use', icon: <Building2 size={17} /> },
   { id: 'compare', label: 'Compare', icon: <BarChart3 size={17} /> },
-  { id: 'national', label: 'National', icon: <Globe2 size={17} /> },
+  { id: 'national', label: 'National (Beta)', icon: <Globe2 size={17} /> },
 ];
 
 export const LeftToolRail: React.FC<LeftToolRailProps> = ({
@@ -111,7 +111,7 @@ export const LeftToolRail: React.FC<LeftToolRailProps> = ({
   onDrilldownPilot,
   onExportGeoJSON,
 }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   // Inspect state
   const [searchQuery, setSearchQuery] = useState('');

@@ -49,10 +49,11 @@ function cloneEdits(e: ScenarioEdits): ScenarioEdits {
 }
 
 export const App: React.FC = () => {
-  // Navigation & View
+  // Navigation & View (clean full-screen default: right inspector hidden until clicked!)
   const [viewMode, setViewMode] = useState<ViewMode>('pilot');
   const [renderMode, setRenderMode] = useState<RenderMode>('3d');
   const [activeTab, setActiveTab] = useState<ToolTab>('inspect');
+  const [rightDrawerOpen, setRightDrawerOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
 
   // Environment / Simulation Controls (default to 4:30 PM After-Work Kiulap Crunch)
@@ -462,6 +463,7 @@ export const App: React.FC = () => {
         start_hour_local: startHour,
       });
 
+      setRightDrawerOpen(true);
       setActiveJob({ runId: job.run_id, status: job.status, progress: job.progress });
 
       // Stream real-time progress via WebSocket
@@ -612,6 +614,17 @@ export const App: React.FC = () => {
     }
   }, [activeTab]);
 
+  const stagedEditsCount =
+    activeEdits.roads.length +
+    activeEdits.junctions.length +
+    activeEdits.transit.length +
+    activeEdits.land_use.length;
+
+  const handleSelectFeature = useCallback((feat: SelectedFeature | null) => {
+    setSelectedFeature(feat);
+    if (feat) setRightDrawerOpen(true);
+  }, []);
+
   return (
     <div className="app-root">
       <TopBar
@@ -621,10 +634,6 @@ export const App: React.FC = () => {
         onRenderModeChange={setRenderMode}
         solarHour={solarHour}
         onSolarHourChange={setSolarHour}
-        seed={seed}
-        onSeedChange={setSeed}
-        carFollowing={carFollowing}
-        onCarFollowingChange={setCarFollowing}
         period={period}
         onPeriodChange={(p) => {
           setPeriod(p);
@@ -645,6 +654,9 @@ export const App: React.FC = () => {
         onOpenSources={() => setSourcesOpen(true)}
         onResetCamera={() => setResetCameraTrigger((n) => n + 1)}
         calibrationState={calibrationState}
+        rightDrawerOpen={rightDrawerOpen}
+        onToggleRightDrawer={() => setRightDrawerOpen((o) => !o)}
+        stagedEditsCount={stagedEditsCount}
       />
 
       {bootError && (
@@ -677,7 +689,7 @@ export const App: React.FC = () => {
                 visibility={visibility}
                 activeEdits={activeEdits}
                 selectedFeature={selectedFeature}
-                onSelectFeature={setSelectedFeature}
+                onSelectFeature={handleSelectFeature}
                 solarHour={solarHour}
                 simTimeRef={simTimeRef}
                 isPlaying={isPlaying}
@@ -698,7 +710,7 @@ export const App: React.FC = () => {
                 visibility={visibility}
                 activeEdits={activeEdits}
                 selectedFeature={selectedFeature}
-                onSelectFeature={setSelectedFeature}
+                onSelectFeature={handleSelectFeature}
                 solarHour={solarHour}
                 simTimeRef={simTimeRef}
                 followVehicleId={followVehicleId}
@@ -753,8 +765,8 @@ export const App: React.FC = () => {
               onExportGeoJSON={handleExportGeoJSON}
             />
 
-            {/* Floating Right Inspector & Scenario Drawer */}
-            {viewMode === 'pilot' && (
+            {/* Floating Right Inspector & Scenario Drawer (collapsible; hidden by default for full-screen map) */}
+            {viewMode === 'pilot' && rightDrawerOpen && (
               <RightInspector
                 selectedFeature={selectedFeature}
                 onClearSelection={() => setSelectedFeature(null)}
@@ -779,6 +791,11 @@ export const App: React.FC = () => {
                 runs={runs}
                 activeRunId={activeRunId}
                 onLoadRun={loadRunData}
+                onClose={() => setRightDrawerOpen(false)}
+                carFollowing={carFollowing}
+                onCarFollowingChange={setCarFollowing}
+                seed={seed}
+                onSeedChange={setSeed}
               />
             )}
 
